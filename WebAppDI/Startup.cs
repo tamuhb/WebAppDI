@@ -1,100 +1,71 @@
-﻿using CasCap.Controllers;
-using CasCap.Extensions;
-using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Extensions.Logging;
-using Microsoft.Owin;
-using Owin;
+
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using System.Web.Http;
-using System.Web.Http.Dependencies;
-using System.Web.Mvc;
-[assembly: OwinStartup(typeof(CasCap.Startup))]
-namespace CasCap
+using System.Threading.Tasks;
+using Microsoft.AspNetCore.Builder;
+using Microsoft.AspNetCore.Hosting;
+using Microsoft.AspNetCore.HttpsPolicy;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Hosting;
+using Microsoft.Extensions.Logging;
+
+namespace WebAppDI
 {
-    public partial class Startup
+    public class Startup
     {
-        public void Configuration(IAppBuilder app)
+        public Startup(IConfiguration configuration)
         {
-            var services = new ServiceCollection();
-            ConfigureServices(services);
-            var resolverMVC = new DefaultDependencyResolverMVC(services.BuildServiceProvider());
-            DependencyResolver.SetResolver(resolverMVC);
-            var resolverAPI = new DefaultDependencyResolverAPI(services.BuildServiceProvider());
-            GlobalConfiguration.Configuration.DependencyResolver = resolverAPI;
+            Configuration = configuration;
+            ConfigurationManager.Configuration = configuration;
         }
 
+        public IConfiguration Configuration { get; }
+
+        // This method gets called by the runtime. Use this method to add services to the container.
         public void ConfigureServices(IServiceCollection services)
         {
-            //add all MVC/API Controllers in the Web Application project itself
-            services.AddControllersAsServices(typeof(Startup).Assembly.GetExportedTypes()
-              .Where(t => !t.IsAbstract && !t.IsGenericTypeDefinition)
-              .Where(t => typeof(IController).IsAssignableFrom(t)
-                 || t.Name.EndsWith(nameof(Controller), StringComparison.OrdinalIgnoreCase)));
+            services.AddControllersWithViews();
+            //Added Services
+        }
 
-            //add additional MVC/API Controllers in the external Class Library project
-            services.AddTransient(typeof(StringsController));
-            services.AddTransient(typeof(AboutController));
+        // This method gets called by the runtime. Use this method to configure the HTTP request pipeline.
+        public void Configure(IApplicationBuilder app, IWebHostEnvironment env)
+        {
+            if (env.IsDevelopment())
+            {
+                app.UseDeveloperExceptionPage();
+            }
+            else
+            {
+                app.UseExceptionHandler("/Home/Error");
+                // The default HSTS value is 30 days. You may want to change this for production scenarios, see https://aka.ms/aspnetcore-hsts.
+                app.UseHsts();
+            }
+            app.UseHttpsRedirection();
+            app.UseStaticFiles();
             
-            //setup Logging
-            services.AddSingleton<ILoggerFactory, LoggerFactory>();
-            services.AddSingleton(typeof(ILogger<>), typeof(Logger<>));
+            //Added Middleware
 
-            //setup our test DI Service
-            services.AddSingleton<IDITestService, DITestService>();
+            app.UseRouting();
+
+            app.UseAuthorization();
+
+            app.UseEndpoints(endpoints =>
+            {
+                endpoints.MapControllerRoute(
+                    name: "default",
+                    pattern: "{controller=Home}/{action=Index}/{id?}");
+            });
         }
     }
 
-    public class DefaultDependencyResolverMVC : System.Web.Mvc.IDependencyResolver
+    public class ConfigurationManager
     {
-        protected IServiceProvider serviceProvider;
-
-        public DefaultDependencyResolverMVC(IServiceProvider serviceProvider)
-        {
-            this.serviceProvider = serviceProvider;
-        }
-
-        public object GetService(Type serviceType)
-        {
-            return this.serviceProvider.GetService(serviceType);
-        }
-
-        public IEnumerable<object> GetServices(Type serviceType)
-        {
-            return this.serviceProvider.GetServices(serviceType);
-        }
+        public static IConfiguration Configuration { get; set; }
     }
 
-    public class DefaultDependencyResolverAPI : System.Web.Http.Dependencies.IDependencyResolver
-    {
-        protected IServiceProvider _serviceProvider;
-
-        public DefaultDependencyResolverAPI(IServiceProvider serviceProvider)
-        {
-            this._serviceProvider = serviceProvider;
-        }
-
-        IDependencyScope System.Web.Http.Dependencies.IDependencyResolver.BeginScope()
-        {
-            return this;
-        }
-
-        public void Dispose() { }
-
-        public object GetService(Type serviceType)
-        {
-            return this._serviceProvider.GetService(serviceType);
-        }
-
-        public IEnumerable<object> GetServices(Type serviceType)
-        {
-            return this._serviceProvider.GetServices(serviceType);
-        }
-
-        public void AddService()
-        {
-
-        }
-    }
 }
+

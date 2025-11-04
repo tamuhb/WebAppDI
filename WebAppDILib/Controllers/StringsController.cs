@@ -1,9 +1,12 @@
-﻿using Microsoft.Extensions.Logging;
-using System.Web.Http;
+using Microsoft.Extensions.Logging;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.Routing;
+
 namespace CasCap.Controllers
 {
-    [RoutePrefix("api")]
-    public class StringsController : ApiController
+    [ApiController]
+    [Route("api/[controller]")]
+    public class StringsController : ControllerBase
     {
         readonly ILogger<StringsController> _logger;
         readonly IDITestService _diTestSvc;
@@ -14,8 +17,7 @@ namespace CasCap.Controllers
             _diTestSvc = diTestSvc;
         }
 
-        [HttpGet]
-        public IHttpActionResult TestDI()
+        public IActionResult TestDI()
         {
             _logger.LogTrace("TestDI REST endpoint fired...");
             var strings = _diTestSvc.GetStringValues();

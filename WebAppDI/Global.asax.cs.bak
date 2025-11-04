@@ -1,12 +1,17 @@
-﻿using System.Web.Http;
-using System.Web.Mvc;
+using System.Web.Http;
 using System.Web.Optimization;
-using System.Web.Routing;
+using Microsoft.AspNetCore.Mvc;
+
+using Microsoft.AspNetCore.Routing;
+
+using Microsoft.AspNetCore.Http;
+
+using System.Threading.Tasks;
+
 namespace CasCap
 {
-    public class MvcApplication : System.Web.HttpApplication
-    {
-        protected void Application_Start()
+    public class MvcApplication     {
+RequestDelegate _next = null;        protected void Application_Start()
         {
             AreaRegistration.RegisterAllAreas();
             GlobalConfiguration.Configure(WebApiConfig.Register);
@@ -14,5 +19,5 @@ namespace CasCap
             RouteConfig.RegisterRoutes(RouteTable.Routes);
             BundleConfig.RegisterBundles(BundleTable.Bundles);
         }
-    }
+publicMvcApplication(RequestDelegatenext){}    }
 }

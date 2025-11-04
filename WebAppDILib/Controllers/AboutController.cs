@@ -1,9 +1,10 @@
-﻿using CasCap.ViewModels;
+using CasCap.ViewModels;
 using Microsoft.Extensions.Logging;
-using System.Web.Mvc;
+using Microsoft.AspNetCore.Mvc;
+
 namespace CasCap.Controllers
 {
-    public class AboutController : Controller
+    public class AboutController : ControllerBase
     {
         readonly ILogger<AboutController> _logger;
         readonly IDITestService _diTestSvc;
@@ -14,7 +15,7 @@ namespace CasCap.Controllers
             _diTestSvc = diTestSvc;
         }
 
-        public ActionResult Index()
+        public IActionResult Index()
         {
             var vm = new IndexViewModel
             {

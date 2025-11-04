@@ -1,6 +1,7 @@
-﻿using CasCap.ViewModels;
+using CasCap.ViewModels;
 using Microsoft.Extensions.Logging;
-using System.Web.Mvc;
+using Microsoft.AspNetCore.Mvc;
+
 namespace CasCap.Controllers
 {
     public class HomeController : Controller
